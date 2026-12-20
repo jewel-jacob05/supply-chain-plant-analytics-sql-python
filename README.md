@@ -59,7 +59,42 @@ answers it with SQL (and Python where needed), and ends with a recommendation wi
 
 ## Q1. Which stage is the bottleneck on each line, and how balanced is each line?
 
-*Asked by: plant manager. SQL: `sql/q01_bottleneck_line_balance.sql`*
+*Asked by: plant manager.*
+
+**Tables used:** `lines`, `stages`
+
+> **Terms used**
+>
+> - **Stage:** one step in making cereal on a line: mixing, forming, filling, packing, palletising.
+> - **Bottleneck:** the slowest stage on a line. The whole line can only go as fast as it. If the filler does 50 boxes a minute and the packer can do 70, the line makes 50.
+> - **Line balancing:** making the stages run at similar speeds, so no stage sits waiting for another.
+
+```sql
+-- Stakeholder: Plant manager. "Where do we get the most output for the least spend?"
+WITH ranked AS (
+    SELECT line_id, stage, rated_cases_per_min,
+           ROW_NUMBER() OVER (PARTITION BY line_id ORDER BY rated_cases_per_min) AS rn
+    FROM stages
+)
+SELECT b.line_id,
+       l.plant,
+       b.stage                        AS bottleneck_stage,
+       b.rated_cases_per_min          AS bottleneck_rate,
+       n.stage                        AS next_slowest_stage,
+       n.rated_cases_per_min          AS next_slowest_rate,
+       ROUND(100.0 * (n.rated_cases_per_min - b.rated_cases_per_min) / b.rated_cases_per_min, 1)
+                                      AS max_gain_if_bottleneck_fixed_pct,
+       ROUND(100.0 * b.rated_cases_per_min /
+             (SELECT AVG(rated_cases_per_min) FROM stages s WHERE s.line_id = b.line_id), 1)
+                                      AS balance_pct_of_average_stage
+FROM ranked b
+JOIN ranked n ON n.line_id = b.line_id AND n.rn = 2
+JOIN lines  l ON l.line_id = b.line_id
+WHERE b.rn = 1
+ORDER BY b.line_id;
+```
+
+**Result:**
 
 A line can only run as fast as its slowest stage. The table shows each line's bottleneck and how much faster the line
 could run if that stage were sped up to match the next-slowest one.
@@ -74,15 +109,53 @@ could run if that stage were sped up to match the next-slowest one.
 
 ![Stage speeds](reports/charts/01_bottleneck_by_line.png)
 
-**Finding.** Line 3 is the least balanced: filling runs at 68 cases a minute while packing could run at 88. Speeding up filling to match packing would lift the line by up to 29%, about 90k cases a week as an upper bound. Line 4 is the best balanced, with only 8% to gain.
+**Insight:** Line 3 is the least balanced: filling runs at 68 cases a minute while packing could run at 88. Speeding up filling to match packing would lift the line by up to 29%, about 90k cases a week as an upper bound. Line 4 is the best balanced, with only 8% to gain.
 
-**Recommendation.** Look at Line 3 filling first. Investing in a stage that is not the bottleneck adds no output.
+**Recommendation:** Look at Line 3 filling first. Investing in a stage that is not the bottleneck adds no output.
 
 ---
 
 ## Q2. Where does scheduled time go? Planned versus unplanned losses
 
-*Asked by: operations director. SQL: `sql/q02_loss_tree.sql`*
+*Asked by: operations director.*
+
+**Tables used:** `production_log`
+
+> **Terms used**
+>
+> - **Scheduled time:** all the minutes a line is booked to run.
+> - **Planned stop:** a stop that is part of the plan: breaks, cleaning, planned maintenance.
+> - **Changeover:** the stop to switch from one product to the next. It is longer when the product changes family, and longest when nuts are involved (allergen clean-down).
+> - **Unplanned stop:** a stop nobody planned: breakdown, jam, staffing or packaging shortage.
+> - **Run time:** minutes the line actually makes product.
+
+```sql
+-- Stakeholder: Operations director. "We schedule 8 hours a shift. How much is real run time?"
+SELECT * FROM (
+SELECT line_id,
+       SUM(scheduled_min)                                                   AS scheduled_min,
+       SUM(planned_stop_min)                                                AS planned_stops_min,
+       SUM(changeover_min)                                                  AS changeover_min,
+       SUM(unplanned_min)                                                   AS unplanned_min,
+       SUM(run_min)                                                         AS run_min,
+       ROUND(100.0 * SUM(planned_stop_min) / SUM(scheduled_min), 1)         AS planned_stops_pct,
+       ROUND(100.0 * SUM(changeover_min)   / SUM(scheduled_min), 1)         AS changeover_pct,
+       ROUND(100.0 * SUM(unplanned_min)    / SUM(scheduled_min), 1)         AS unplanned_pct,
+       ROUND(100.0 * SUM(run_min)          / SUM(scheduled_min), 1)         AS run_pct
+FROM production_log
+GROUP BY line_id
+UNION ALL
+SELECT 'Network',
+       SUM(scheduled_min), SUM(planned_stop_min), SUM(changeover_min), SUM(unplanned_min), SUM(run_min),
+       ROUND(100.0 * SUM(planned_stop_min) / SUM(scheduled_min), 1),
+       ROUND(100.0 * SUM(changeover_min)   / SUM(scheduled_min), 1),
+       ROUND(100.0 * SUM(unplanned_min)    / SUM(scheduled_min), 1),
+       ROUND(100.0 * SUM(run_min)          / SUM(scheduled_min), 1)
+FROM production_log
+) ORDER BY CASE WHEN line_id = 'Network' THEN 1 ELSE 0 END, line_id;
+```
+
+**Result:**
 
 | line_id | planned stops % | changeovers % | unplanned stops % | run time % |
 | --- | --- | --- | --- | --- |
@@ -95,15 +168,68 @@ could run if that stage were sped up to match the next-slowest one.
 
 ![Loss tree](reports/charts/02_loss_waterfall.png)
 
-**Finding.** Across the network, 69.8% of scheduled time is run time. Lines 2 and 5 lose the most to changeovers (9.2% and 8.7%) because they are the only lines that run the nut-containing granola, which needs a long allergen clean-down.
+**Insight:** Across the network, 69.8% of scheduled time is run time. Lines 2 and 5 lose the most to changeovers (9.2% and 8.7%) because they are the only lines that run the nut-containing granola, which needs a long allergen clean-down.
 
-**Recommendation.** Treat planned and unplanned losses differently. Planned losses are scheduled, so they are cut by better scheduling. Unplanned losses need root-cause work.
+**Recommendation:** Treat planned and unplanned losses differently. Planned losses are scheduled, so they are cut by better scheduling. Unplanned losses need root-cause work.
 
 ---
 
 ## Q3. What causes the unplanned downtime, and is any line getting worse?
 
-*Asked by: maintenance and reliability lead. SQL: `sql/q03a_unplanned_pareto.sql`, `q03b_line_trend.sql`, `q03c_mechanical_by_line_half.sql`*
+*Asked by: maintenance and reliability lead.*
+
+**Tables used:** `downtime_events`, `production_log`
+
+> **Terms used**
+>
+> - **Pareto:** ranking causes from biggest to smallest, with a running total, to see which few causes explain most of the loss. Like sorting your monthly expenses to find the three that make up most of the bill.
+> - **Cumulative %:** the running total of those shares.
+> - **Breakdown vs jam:** a breakdown is a machine failure (long repair). A jam is product stuck in the machine (quick clear).
+> - **Downtime event:** one stop, with a start, a length in minutes and a reason.
+
+```sql
+-- Stakeholder: Maintenance and reliability lead.
+WITH r AS (
+    SELECT reason, SUM(minutes) AS minutes, COUNT(*) AS events
+    FROM downtime_events
+    WHERE category = 'Unplanned stop'
+    GROUP BY reason
+)
+SELECT reason,
+       minutes,
+       events,
+       ROUND(1.0 * minutes / events, 1)                                    AS avg_minutes_per_event,
+       ROUND(100.0 * minutes / SUM(minutes) OVER (), 1)                    AS pct_of_unplanned,
+       ROUND(100.0 * SUM(minutes) OVER (ORDER BY minutes DESC)
+                   / SUM(minutes) OVER (), 1)                              AS cumulative_pct
+FROM r
+ORDER BY minutes DESC;
+```
+
+```sql
+SELECT line_id,
+       ROUND(100.0 * SUM(CASE WHEN week <= 13 THEN unplanned_min END) /
+                     SUM(CASE WHEN week <= 13 THEN scheduled_min END), 1) AS unplanned_pct_weeks_1_13,
+       ROUND(100.0 * SUM(CASE WHEN week >  13 THEN unplanned_min END) /
+                     SUM(CASE WHEN week >  13 THEN scheduled_min END), 1) AS unplanned_pct_weeks_14_26
+FROM production_log
+GROUP BY line_id
+ORDER BY line_id;
+```
+
+```sql
+SELECT d.line_id,
+       CASE WHEN p.week <= 13 THEN 'weeks 1-13' ELSE 'weeks 14-26' END AS period,
+       COUNT(*)                     AS breakdowns,
+       SUM(d.minutes)               AS minutes
+FROM downtime_events d
+JOIN production_log p ON p.log_id = d.log_id
+WHERE d.reason = 'Mechanical breakdown'
+GROUP BY d.line_id, period
+ORDER BY d.line_id, period;
+```
+
+**Result:**
 
 | reason | minutes | events | avg_minutes_per_event | pct_of_unplanned | cumulative_pct |
 | --- | --- | --- | --- | --- | --- |
@@ -116,21 +242,54 @@ could run if that stage were sped up to match the next-slowest one.
 
 ![Pareto](reports/charts/03_unplanned_pareto.png)
 
-**Finding.** Mechanical breakdowns and product jams cause 60% of unplanned downtime. Jams are frequent but short (11 minutes each). Breakdowns are fewer but long (37 minutes each).
+**Insight:** Mechanical breakdowns and product jams cause 60% of unplanned downtime. Jams are frequent but short (11 minutes each). Breakdowns are fewer but long (37 minutes each).
 
 Line 3 is the exception to the other lines. Its breakdowns rose from 127 in weeks 1 to 13 to 204 in weeks 14 to 26, and breakdown minutes from 4,742 to 6,931.
 
 ![Line 3](reports/charts/04_line3_breakdowns.png)
 
-**Recommendation.** Inspect the Line 3 filler, with a planned maintenance window. Returning to the earlier breakdown rate is worth about 10k cases a week (0.6% of output). It is a small gain, but it is cheap, and it stops a worsening trend.
+**Recommendation:** Inspect the Line 3 filler, with a planned maintenance window. Returning to the earlier breakdown rate is worth about 10k cases a week (0.6% of output). It is a small gain, but it is cheap, and it stops a worsening trend.
 
 ---
 
 ## Q4. What is OEE by line, and which component is weakest?
 
-*Asked by: operations manager. SQL: `sql/q04_oee.sql`*
+*Asked by: operations manager.*
 
-OEE = availability x performance x quality. Breaks, cleaning and planned maintenance are excluded from planned production time. Changeovers and unplanned stops count as availability losses.
+**Tables used:** `production_log`
+
+> **Terms used**
+>
+> - **Availability:** share of planned production time the line was actually running. Changeovers and unplanned stops reduce it.
+> - **Performance:** how fast it ran compared with its rated speed.
+> - **Quality:** good cases as a share of all cases made.
+> - **OEE (Overall Equipment Effectiveness):** availability x performance x quality. If a line runs 80% of the time, at 93% of speed, with 98% good product, OEE = 0.80 x 0.93 x 0.98 = 73%. Breaks and planned maintenance are left out of planned production time.
+
+```sql
+-- Planned stops (breaks, sanitation, planned maintenance) are excluded from planned production time.
+-- Changeovers and unplanned stops count as availability losses.
+WITH a AS (
+    SELECT line_id,
+           SUM(run_min)                                   AS run_min,
+           SUM(scheduled_min - planned_stop_min)          AS planned_production_min,
+           SUM(cases_produced)                            AS produced,
+           SUM(run_min * std_rate_cases_per_min)          AS ideal_cases_in_run_time,
+           SUM(cases_good)                                AS good
+    FROM production_log
+    GROUP BY line_id
+)
+SELECT line_id,
+       ROUND(100.0 * run_min / planned_production_min, 1)                          AS availability_pct,
+       ROUND(100.0 * produced / ideal_cases_in_run_time, 1)                        AS performance_pct,
+       ROUND(100.0 * good / produced, 1)                                           AS quality_pct,
+       ROUND(100.0 * (1.0 * run_min / planned_production_min)
+                   * (produced / ideal_cases_in_run_time)
+                   * (1.0 * good / produced), 1)                                   AS oee_pct
+FROM a
+ORDER BY line_id;
+```
+
+**Result:**
 
 | line_id | availability % | performance % | quality % | OEE % |
 | --- | --- | --- | --- | --- |
@@ -140,17 +299,45 @@ OEE = availability x performance x quality. Breaks, cleaning and planned mainten
 | L4 | 79.4 | 90.4 | 98 | 70.4 |
 | L5 | 75 | 90.4 | 97.8 | 66.3 |
 
-**Finding.** Network OEE is 69.7%. Availability is the weakest part on every line, ranging from 75% to 82%, while quality is near 98%. Line 1 is best at 72.5% and Line 5 is lowest at 66.3%.
+**Insight:** Network OEE is 69.7%. Availability is the weakest part on every line, ranging from 75% to 82%, while quality is near 98%. Line 1 is best at 72.5% and Line 5 is lowest at 66.3%.
 
-**Recommendation.** Work on availability first: changeovers on Lines 2 and 5, and breakdowns on Line 3.
+**Recommendation:** Work on availability first: changeovers on Lines 2 and 5, and breakdowns on Line 3.
 
 ---
 
 ## Q5. Which rate should capacity planning use?
 
-*Asked by: supply planner. SQL: `sql/q05_planning_rates.sql`*
+*Asked by: supply planner.*
 
-Nameplate is the bottleneck speed. Long-term is actual good cases per scheduled hour over all 26 weeks. Short-term is the last 4 weeks.
+**Tables used:** `production_log`, `stages`
+
+> **Terms used**
+>
+> - **Nameplate rate:** the speed the machine is rated for on paper, which is the bottleneck stage's speed.
+> - **Long-term rate:** good cases per scheduled hour actually achieved over all 26 weeks. It includes every stop and slow-down.
+> - **Short-term rate:** the same measure for the last 4 weeks only. It shows whether something has changed recently.
+> - **Capacity planning:** working out how much a plant can make per week. A car rated at 200 km/h does not do 200 km/h across a city, and the same is true here.
+
+```sql
+-- Good cases per scheduled hour: nameplate = bottleneck speed x 60, long-term = all 26 weeks,
+-- short-term = last 4 weeks.
+WITH bn AS (SELECT line_id, MIN(rated_cases_per_min) * 60.0 AS nameplate_cases_per_hr FROM stages GROUP BY line_id),
+lt AS (SELECT line_id, SUM(cases_good) / (SUM(scheduled_min) / 60.0) AS lt_rate FROM production_log GROUP BY line_id),
+st AS (SELECT line_id, SUM(cases_good) / (SUM(scheduled_min) / 60.0) AS st_rate
+       FROM production_log WHERE week >= 23 GROUP BY line_id)
+SELECT bn.line_id,
+       ROUND(bn.nameplate_cases_per_hr)                                     AS nameplate_cases_per_hr,
+       ROUND(lt.lt_rate)                                                    AS long_term_cases_per_hr,
+       ROUND(st.st_rate)                                                    AS short_term_cases_per_hr,
+       ROUND(100.0 * lt.lt_rate / bn.nameplate_cases_per_hr, 1)             AS long_term_pct_of_nameplate,
+       ROUND(100.0 * (st.st_rate - lt.lt_rate) / lt.lt_rate, 1)             AS short_vs_long_pct,
+       ROUND(lt.lt_rate * 120)                                              AS weekly_capacity_long_term,
+       ROUND(st.st_rate * 120)                                              AS weekly_capacity_short_term
+FROM bn JOIN lt USING (line_id) JOIN st USING (line_id)
+ORDER BY bn.line_id;
+```
+
+**Result:**
 
 | line_id | nameplate /hr | long-term /hr | short-term /hr | long-term % of nameplate | short vs long % |
 | --- | --- | --- | --- | --- | --- |
@@ -162,15 +349,51 @@ Nameplate is the bottleneck speed. Long-term is actual good cases per scheduled 
 
 ![Capacity vs demand](reports/charts/06_capacity_vs_demand.png)
 
-**Finding.** The effective rate is only about 60% of nameplate, so a plan built on nameplate would be about 65% too optimistic. The recent rate is close to the long-term rate, so the long-term rate is a stable planning basis for now. Weekly capacity is about 1.55M cases against average demand of 1.50M, but demand rose to 1.59M a week in the last 6 weeks, with a peak of 1.71M.
+**Insight:** The effective rate is only about 60% of nameplate, so a plan built on nameplate would be about 65% too optimistic. The recent rate is close to the long-term rate, so the long-term rate is a stable planning basis for now. Weekly capacity is about 1.55M cases against average demand of 1.50M, but demand rose to 1.59M a week in the last 6 weeks, with a peak of 1.71M.
 
-**Recommendation.** Plan with the long-term rate, and use the short-term rate as an early warning that a line has changed. Build stock ahead of seasonal peaks, because the plant has no spare capacity at peak.
+**Recommendation:** Plan with the long-term rate, and use the short-term rate as an early warning that a line has changed. Build stock ahead of seasonal peaks, because the plant has no spare capacity at peak.
 
 ---
 
 ## Q6. Is the night shift weaker?
 
-*Asked by: operations director. SQL: `sql/q06_shift_comparison.sql`, `q06b_night_staffing.sql`*
+*Asked by: operations director.*
+
+**Tables used:** `production_log`, `downtime_events`
+
+> **Terms used**
+>
+> - **Shift:** an 8-hour block. The plant runs three a day: Day, Evening and Night.
+> - **Staffing shortage:** minutes lost because not enough operators were present to run the line.
+> - **Good cases per scheduled hour:** output that passed quality, divided by the hours the shift was booked. It is a simple, fair way to compare shifts.
+
+```sql
+SELECT shift,
+       ROUND(100.0 * SUM(unplanned_min) / SUM(scheduled_min), 1)                              AS unplanned_pct,
+       ROUND(100.0 * SUM(run_min) / SUM(scheduled_min - planned_stop_min), 1)                 AS availability_pct,
+       ROUND(100.0 * SUM(cases_produced) / SUM(run_min * std_rate_cases_per_min), 1)          AS performance_pct,
+       ROUND(100.0 * SUM(cases_good) / SUM(cases_produced), 1)                                AS quality_pct,
+       ROUND(100.0 * SUM(cases_good) / SUM((scheduled_min - planned_stop_min) * std_rate_cases_per_min), 1)
+                                                                                              AS oee_pct,
+       ROUND(SUM(cases_good) / (SUM(scheduled_min) / 60.0))                                   AS good_cases_per_scheduled_hr
+FROM production_log
+GROUP BY shift
+ORDER BY CASE shift WHEN 'Day' THEN 1 WHEN 'Evening' THEN 2 ELSE 3 END;
+```
+
+```sql
+SELECT reason,
+       ROUND(1.0 * SUM(CASE WHEN shift = 'Night' THEN minutes END) / 1.0
+             / (SELECT COUNT(*) FROM production_log WHERE shift = 'Night'), 2) AS min_per_night_shift,
+       ROUND(1.0 * SUM(CASE WHEN shift = 'Day' THEN minutes END) / 1.0
+             / (SELECT COUNT(*) FROM production_log WHERE shift = 'Day'), 2)   AS min_per_day_shift
+FROM downtime_events
+WHERE category = 'Unplanned stop'
+GROUP BY reason
+ORDER BY min_per_night_shift - min_per_day_shift DESC;
+```
+
+**Result:**
 
 | shift | unplanned % | availability % | performance % | quality % | OEE % | good cases/hr |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -180,15 +403,38 @@ Nameplate is the bottleneck speed. Long-term is actual good cases per scheduled 
 
 ![OEE](reports/charts/05_oee_line_shift.png)
 
-**Finding.** Night OEE is 64.4% against 72.7% on days. Night loses time to staffing shortages (7.8 minutes a shift against 3.4 on days) and more breakdowns (29.5 against 22.6), and it also runs slower. The gap is about 62k cases a week, or 4% of output.
+**Insight:** Night OEE is 64.4% against 72.7% on days. Night loses time to staffing shortages (7.8 minutes a shift against 3.4 on days) and more breakdowns (29.5 against 22.6), and it also runs slower. The gap is about 62k cases a week, or 4% of output.
 
-**Recommendation.** Fix night staffing and put maintenance cover on nights. Even closing half the gap is worth about 31k cases a week.
+**Recommendation:** Fix night staffing and put maintenance cover on nights. Even closing half the gap is worth about 31k cases a week.
 
 ---
 
 ## Q7. How much time do changeovers take, and would better scheduling help?
 
-*Asked by: production scheduler. SQL: `sql/q07_changeovers.sql`. Python: `02_run_analysis.py`*
+*Asked by: production scheduler.*
+
+**Tables used:** `downtime_events`, `production_log`
+
+> **Terms used**
+>
+> - **Changeover types:** same family 25 min, cross family 55 min, allergen 110 min (a full clean so nut traces do not reach a nut-free product).
+> - **Run (campaign):** a block of shifts making the same SKU before switching.
+> - **Sequencing:** choosing the order of products so costly changeovers happen less often. Painting all the walls white first, then the dark ones, avoids washing the brush each time.
+> - **Cycle stock:** extra inventory built by making a product in bigger batches.
+
+```sql
+SELECT reason                           AS changeover_type,
+       COUNT(*)                         AS changeovers,
+       SUM(minutes)                     AS total_minutes,
+       ROUND(AVG(minutes), 0)           AS avg_minutes,
+       ROUND(100.0 * SUM(minutes) / (SELECT SUM(scheduled_min) FROM production_log), 2) AS pct_of_scheduled_time
+FROM downtime_events
+WHERE category = 'Changeover'
+GROUP BY reason
+ORDER BY total_minutes DESC;
+```
+
+**Result:**
 
 | changeover_type | changeovers | total_minutes | avg_minutes | pct_of_scheduled_time |
 | --- | --- | --- | --- | --- |
@@ -200,7 +446,7 @@ Planners schedule each SKU in runs of one to three shifts and interleave them. T
 
 ![Changeovers](reports/charts/07_changeover_sequencing.png)
 
-**Finding.** Grouping would cut changeover time from 862 to 358 hours over 26 weeks (58% less), worth up to about 71k cases a week (4.6% of output).
+**Insight:** Grouping would cut changeover time from 862 to 358 hours over 26 weeks (58% less), worth up to about 71k cases a week (4.6% of output).
 
 **Trade-off.** Longer runs mean more cycle stock and less flexibility for urgent orders, and this treats the schedule as free to reorder within a week. It is an upper bound. A realistic target is to merge the runs that cause the allergen and cross-family changeovers first.
 
@@ -208,9 +454,83 @@ Planners schedule each SKU in runs of one to three shifts and interleave them. T
 
 ## Q8. What is COGS per case, and what is driving it?
 
-*Asked by: finance partner. SQL: `sql/q08a_cogs_by_plant.sql`, `q08b_cogs_by_month.sql`, `q08c_margin_by_sku.sql`*
+*Asked by: finance partner.*
 
-COGS per good case = materials (charged on every case produced, including scrap, at the monthly price index) + conversion (labour and overhead per scheduled hour, spread over good cases).
+**Tables used:** `production_log`, `lines`, `plants`, `skus`, `materials_price_index`
+
+> **Terms used**
+>
+> - **COGS (Cost of Goods Sold):** what it costs to make a case: materials plus conversion.
+> - **Materials cost:** ingredients and packaging, charged on every case produced including scrap, at the month's price index.
+> - **Conversion cost:** labour and overhead of running the line, charged per scheduled hour and spread over the good cases.
+> - **Materials price index:** a monthly number showing how input prices moved against the start of the period.
+> - **Gross margin:** selling price minus COGS, as a share of price.
+
+```sql
+-- Materials are charged on cases produced (scrap uses material) and scaled by the monthly price index.
+-- Conversion = labour + overhead per scheduled hour, spread over good cases.
+WITH base AS (
+    SELECT l.plant, p.cases_good,
+           p.cases_produced * k.materials_cost_per_case * mi.materials_price_index AS materials_cost,
+           p.scheduled_min / 60.0 * pl.conversion_cost_per_sched_hr                AS conversion_cost
+    FROM production_log p
+    JOIN lines l ON l.line_id = p.line_id
+    JOIN plants pl ON pl.plant = l.plant
+    JOIN skus k ON k.sku_id = p.sku_id
+    JOIN materials_price_index mi ON mi.month = substr(p.date, 1, 7)
+)
+SELECT plant,
+       ROUND(SUM(cases_good))                                           AS good_cases,
+       ROUND(SUM(materials_cost) / SUM(cases_good), 2)                  AS materials_per_case,
+       ROUND(SUM(conversion_cost) / SUM(cases_good), 2)                 AS conversion_per_case,
+       ROUND((SUM(materials_cost) + SUM(conversion_cost)) / SUM(cases_good), 2) AS cogs_per_case
+FROM base
+GROUP BY plant
+ORDER BY plant;
+```
+
+```sql
+WITH base AS (
+    SELECT substr(p.date, 1, 7) AS month, p.cases_good,
+           p.cases_produced * k.materials_cost_per_case * mi.materials_price_index AS materials_cost,
+           p.scheduled_min / 60.0 * pl.conversion_cost_per_sched_hr                AS conversion_cost
+    FROM production_log p
+    JOIN lines l ON l.line_id = p.line_id
+    JOIN plants pl ON pl.plant = l.plant
+    JOIN skus k ON k.sku_id = p.sku_id
+    JOIN materials_price_index mi ON mi.month = substr(p.date, 1, 7)
+)
+SELECT month,
+       ROUND(SUM(materials_cost) / SUM(cases_good), 2)                 AS materials_per_case,
+       ROUND(SUM(conversion_cost) / SUM(cases_good), 2)                AS conversion_per_case,
+       ROUND((SUM(materials_cost) + SUM(conversion_cost)) / SUM(cases_good), 2) AS cogs_per_case
+FROM base
+GROUP BY month
+ORDER BY month;
+```
+
+```sql
+WITH base AS (
+    SELECT p.sku_id, p.cases_good,
+           p.cases_produced * k.materials_cost_per_case * mi.materials_price_index AS materials_cost,
+           p.scheduled_min / 60.0 * pl.conversion_cost_per_sched_hr                AS conversion_cost
+    FROM production_log p
+    JOIN lines l ON l.line_id = p.line_id
+    JOIN plants pl ON pl.plant = l.plant
+    JOIN skus k ON k.sku_id = p.sku_id
+    JOIN materials_price_index mi ON mi.month = substr(p.date, 1, 7)
+)
+SELECT k.sku_id, k.sku_name, k.price_per_case,
+       ROUND((SUM(materials_cost) + SUM(conversion_cost)) / SUM(cases_good), 2)               AS cogs_per_case,
+       ROUND(k.price_per_case - (SUM(materials_cost) + SUM(conversion_cost)) / SUM(cases_good), 2) AS margin_per_case,
+       ROUND(100.0 * (k.price_per_case - (SUM(materials_cost) + SUM(conversion_cost)) / SUM(cases_good))
+             / k.price_per_case, 1)                                                          AS margin_pct
+FROM base b JOIN skus k ON k.sku_id = b.sku_id
+GROUP BY k.sku_id
+ORDER BY margin_pct DESC;
+```
+
+**Result:**
 
 | plant | good_cases | materials_per_case | conversion_per_case | cogs_per_case |
 | --- | --- | --- | --- | --- |
@@ -219,17 +539,43 @@ COGS per good case = materials (charged on every case produced, including scrap,
 
 ![COGS](reports/charts/08_cogs_by_month.png)
 
-**Finding.** COGS per case rose from $15.39 in June to $17.25 in November. Materials went from $13.86 to $15.69, while conversion stayed near $1.56. Plant B is $0.42 a case cheaper than Plant A: $0.21 from lower conversion cost and $0.21 from materials, though their SKU mix differs. Gross margin per case ranges from 35.3% to 38.5% across SKUs.
+**Insight:** COGS per case rose from $15.39 in June to $17.25 in November. Materials went from $13.86 to $15.69, while conversion stayed near $1.56. Plant B is $0.42 a case cheaper than Plant A: $0.21 from lower conversion cost and $0.21 from materials, though their SKU mix differs. Gross margin per case ranges from 35.3% to 38.5% across SKUs.
 
 **What an OEE point is worth.** At the same volume, one more point of OEE needs about 1.4% fewer scheduled hours. That saves about $0.88M over 26 weeks, about $1.8M a year. This assumes conversion cost moves with scheduled hours.
 
-**Recommendation.** The cost rise is a materials price issue, so look at forward buying and supplier terms. Use OEE work to protect conversion cost, not to explain the rise.
+**Recommendation:** The cost rise is a materials price issue, so look at forward buying and supplier terms. Use OEE work to protect conversion cost, not to explain the rise.
 
 ---
 
 ## Q9. What do inventory and service KPIs look like by SKU?
 
-*Asked by: supply planner. SQL: `sql/q09_inventory_kpis.sql`*
+*Asked by: supply planner.*
+
+**Tables used:** `weekly_sku`, `skus`
+
+> **Terms used**
+>
+> - **Days of supply:** how many days the stock on hand would last at the average demand rate. 700 boxes on the shelf and 100 sold a day means 7 days.
+> - **Inventory turns:** how many times a year the stock is sold and replaced. Higher means less cash sitting on shelves.
+> - **Fill rate:** cases shipped divided by cases ordered.
+> - **Short week:** a week in which shipments were below demand for that SKU.
+
+```sql
+-- Days of supply = average ending inventory / average daily demand.
+-- Turns (annualised) = demand over the period x 2 / average inventory (26 weeks x 2 = a year).
+SELECT w.sku_id, k.sku_name,
+       ROUND(AVG(w.ending_inventory_cases))                                           AS avg_inventory_cases,
+       ROUND(AVG(w.ending_inventory_cases) / (AVG(w.demand_cases) / 7.0), 1)          AS avg_days_of_supply,
+       ROUND(MIN(w.ending_inventory_cases) / (AVG(w.demand_cases) / 7.0), 1)          AS min_days_of_supply,
+       ROUND(2.0 * SUM(w.demand_cases) / AVG(w.ending_inventory_cases), 1)            AS annual_turns,
+       SUM(CASE WHEN w.shipped_cases < w.demand_cases THEN 1 ELSE 0 END)              AS short_weeks,
+       ROUND(100.0 * SUM(w.shipped_cases) / SUM(w.demand_cases), 1)                   AS fill_rate_pct
+FROM weekly_sku w JOIN skus k ON k.sku_id = w.sku_id
+GROUP BY w.sku_id
+ORDER BY avg_days_of_supply;
+```
+
+**Result:**
 
 | sku_name | avg days of supply | min days of supply | annual turns | short weeks | fill rate % |
 | --- | --- | --- | --- | --- | --- |
@@ -246,17 +592,37 @@ COGS per good case = materials (charged on every case produced, including scrap,
 
 ![Inventory](reports/charts/09_inventory_days_of_supply.png)
 
-**Finding.** Network case fill rate is 99.7%, with 6 short SKU-weeks, all in Berry Granola, Oat Bran Flakes, Almond Granola. Those SKUs run on only two lines each, and the nut-containing ones carry the long allergen changeovers. Cover ranges from 7 to 19 days.
+**Insight:** Network case fill rate is 99.7%, with 6 short SKU-weeks, all in Berry Granola, Oat Bran Flakes, Almond Granola. Those SKUs run on only two lines each, and the nut-containing ones carry the long allergen changeovers. Cover ranges from 7 to 19 days.
 
-**Recommendation.** Raise the safety stock target for the SKUs that ran short, and check whether they can run on a third line. Cut cover on the highest-cover SKU (Honey Rice Pops), which releases working capital.
+**Recommendation:** Raise the safety stock target for the SKUs that ran short, and check whether they can run on a third line. Cut cover on the highest-cover SKU (Honey Rice Pops), which releases working capital.
 
 ---
 
 ## Q10. How accurate is the forecast, and where does it go wrong?
 
-*Asked by: demand planner. SQL: `sql/q10_forecast_accuracy.sql`*
+*Asked by: demand planner.*
 
-Bias = forecast minus actual, as a percentage of actual. Positive means over-forecast.
+**Tables used:** `weekly_sku`
+
+> **Terms used**
+>
+> - **Forecast:** the planners' estimate of demand for a SKU in a week.
+> - **WMAPE:** total absolute forecast error divided by total actual demand. Big SKUs count more, so it matches the business impact.
+> - **Bias:** forecast minus actual, as a % of actual. Positive means over-forecasting every time, which is different from random error.
+> - **Promotion lift:** the extra demand a promotion creates over the normal level.
+
+```sql
+-- Bias convention: forecast minus actual, as a percentage of actual. Positive = over-forecast.
+SELECT CASE promo_flag WHEN 1 THEN 'Promotion weeks' ELSE 'Normal weeks' END AS week_type,
+       COUNT(*)                                                                AS sku_weeks,
+       ROUND(100.0 * SUM(ABS(forecast_cases - demand_cases)) / SUM(demand_cases), 1) AS wmape_pct,
+       ROUND(100.0 * SUM(forecast_cases - demand_cases) / SUM(demand_cases), 1)      AS bias_pct
+FROM weekly_sku
+GROUP BY promo_flag
+ORDER BY promo_flag;
+```
+
+**Result:**
 
 | week_type | sku_weeks | WMAPE % | bias % |
 | --- | --- | --- | --- |
@@ -265,9 +631,9 @@ Bias = forecast minus actual, as a percentage of actual. Positive means over-for
 
 ![Forecast](reports/charts/10_forecast_promo_vs_normal.png)
 
-**Finding.** Normal weeks are accurate and unbiased (WMAPE 5.9%). Promotion weeks have WMAPE of 13.4% and bias of +13.4%, so the promotional lift is consistently over-estimated.
+**Insight:** Normal weeks are accurate and unbiased (WMAPE 5.9%). Promotion weeks have WMAPE of 13.4% and bias of +13.4%, so the promotional lift is consistently over-estimated.
 
-**Recommendation.** Fix the lift assumption for promotions rather than the base forecast, and track forecast value added on manual overrides.
+**Recommendation:** Fix the lift assumption for promotions rather than the base forecast, and track forecast value added on manual overrides.
 
 ---
 
