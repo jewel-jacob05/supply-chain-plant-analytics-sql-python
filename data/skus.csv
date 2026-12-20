@@ -1,0 +1,11 @@
+sku_id,sku_name,family,contains_nuts,rate_mult,materials_cost_per_case,price_per_case,base_weight
+S01,Honey Oats,Oats,0,1.0,14.2,27.0,14
+S02,Cinnamon Crunch,Corn,0,0.98,13.5,26.0,13
+S03,Choco Puffs,Corn,0,0.95,15.0,28.0,11
+S04,Plain Corn Flakes,Corn,0,1.05,11.0,21.0,16
+S05,Rice Crisps,Rice,0,1.02,11.8,22.0,8
+S06,Multigrain Clusters,Oats,0,0.92,15.5,29.0,7
+S07,Almond Granola,Granola,1,0.85,19.5,36.0,6
+S08,Berry Granola,Granola,1,0.85,18.0,34.0,5
+S09,Oat Bran Flakes,Oats,0,1.0,12.8,24.0,9
+S10,Honey Rice Pops,Rice,0,1.0,12.5,23.0,6

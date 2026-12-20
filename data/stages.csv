@@ -1,0 +1,26 @@
+line_id,stage,rated_cases_per_min
+L1,Mixing and cooking,110
+L1,Forming and toasting,95
+L1,Filling,78
+L1,Packing,70
+L1,Palletising,120
+L2,Mixing and cooking,105
+L2,Forming and toasting,100
+L2,Filling,72
+L2,Packing,85
+L2,Palletising,115
+L3,Mixing and cooking,112
+L3,Forming and toasting,96
+L3,Filling,68
+L3,Packing,88
+L3,Palletising,118
+L4,Mixing and cooking,100
+L4,Forming and toasting,92
+L4,Filling,82
+L4,Packing,76
+L4,Palletising,110
+L5,Mixing and cooking,98
+L5,Forming and toasting,90
+L5,Filling,70
+L5,Packing,79
+L5,Palletising,108

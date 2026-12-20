@@ -1,0 +1,7 @@
+reason,minutes,events,avg_minutes_per_event,pct_of_unplanned,cumulative_pct
+Mechanical breakdown,49088,1314,37.4,41.5,41.5
+Product jam or blockage,21623,1974,11.0,18.3,59.8
+Packaging material shortage,18730,744,25.2,15.8,75.6
+Quality hold,15652,520,30.1,13.2,88.8
+Staffing shortage,9941,534,18.6,8.4,97.2
+Utilities or power,3278,193,17.0,2.8,100.0

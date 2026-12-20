@@ -1,0 +1,11 @@
+sku_id,sku_name,price_per_case,cogs_per_case,margin_per_case,margin_pct
+S02,Cinnamon Crunch,26.0,16.0,10.0,38.5
+S01,Honey Oats,27.0,16.63,10.37,38.4
+S06,Multigrain Clusters,29.0,18.12,10.88,37.5
+S08,Berry Granola,34.0,21.5,12.5,36.8
+S09,Oat Bran Flakes,24.0,15.19,8.81,36.7
+S04,Plain Corn Flakes,21.0,13.31,7.69,36.6
+S03,Choco Puffs,28.0,17.75,10.25,36.6
+S05,Rice Crisps,22.0,14.01,7.99,36.3
+S07,Almond Granola,36.0,23.06,12.94,35.9
+S10,Honey Rice Pops,23.0,14.88,8.12,35.3

@@ -1,0 +1,4 @@
+changeover_type,changeovers,total_minutes,avg_minutes,pct_of_scheduled_time
+Allergen changeover,228,25080,110.0,2.68
+Cross-family changeover,450,24750,55.0,2.64
+Same-family changeover,294,7350,25.0,0.79

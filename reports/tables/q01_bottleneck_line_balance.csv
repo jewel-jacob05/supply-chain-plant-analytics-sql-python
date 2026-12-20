@@ -1,0 +1,6 @@
+line_id,plant,bottleneck_stage,bottleneck_rate,next_slowest_stage,next_slowest_rate,max_gain_if_bottleneck_fixed_pct,balance_pct_of_average_stage
+L1,Plant A,Packing,70,Filling,78,11.4,74.0
+L2,Plant A,Filling,72,Packing,85,18.1,75.5
+L3,Plant A,Filling,68,Packing,88,29.4,70.5
+L4,Plant B,Packing,76,Filling,82,7.9,82.6
+L5,Plant B,Filling,70,Packing,79,12.9,78.7

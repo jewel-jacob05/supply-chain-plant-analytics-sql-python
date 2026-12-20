@@ -1,0 +1,6 @@
+line_id,nameplate_cases_per_hr,long_term_cases_per_hr,short_term_cases_per_hr,long_term_pct_of_nameplate,short_vs_long_pct,weekly_capacity_long_term,weekly_capacity_short_term
+L1,4200.0,2684.0,2592.0,63.9,-3.4,322031.0,311031.0
+L2,4320.0,2465.0,2511.0,57.1,1.9,295817.0,301326.0
+L3,4080.0,2564.0,2520.0,62.8,-1.7,307697.0,302414.0
+L4,4560.0,2827.0,2781.0,62.0,-1.7,339276.0,333678.0
+L5,4200.0,2373.0,2385.0,56.5,0.5,284795.0,286151.0

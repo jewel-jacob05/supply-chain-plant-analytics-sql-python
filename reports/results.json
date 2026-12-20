@@ -1,0 +1,748 @@
+{
+  "capacity": {
+    "nameplate_weekly": 2563200.0,
+    "long_term_weekly": 1549616.0,
+    "short_term_weekly": 1534600.0,
+    "avg_weekly_demand": 1503126.3461538462,
+    "peak_demand": 1706746.0,
+    "avg_weekly_production": 1549614.7692307692,
+    "overstatement_if_nameplate_pct": 65.4087206120742,
+    "demand_last6_avg": 1585263.0,
+    "prod_last6_avg": 1544474.0,
+    "weeks_demand_above_production_last6": 4
+  },
+  "changeover": {
+    "actual_min": 51725.0,
+    "sequenced_min": 21475.0,
+    "saved_min": 30250.0,
+    "saved_pct": 58.48235862735621,
+    "cases_gained_26wk": 1854556.984543804,
+    "cases_gained_per_week": 71329.11479014631,
+    "pct_of_weekly_output": 4.603022390239231
+  },
+  "night": {
+    "oee_day": 72.7,
+    "oee_night": 64.4,
+    "gap_cases_26wk": 1617200.0,
+    "gap_cases_per_week": 62200.0,
+    "gap_pct_of_weekly_output": 4.01390082458211
+  },
+  "cogs": {
+    "conv_per_case": 1.5487720223467947,
+    "network_oee_pct": 69.72160668811588,
+    "saving_per_oee_point_26wk": 882332.8954499738,
+    "saving_per_oee_point_annual": 1764665.7908999475,
+    "jun": 15.39,
+    "nov": 17.25,
+    "materials_jun": 13.86,
+    "materials_nov": 15.69,
+    "conv_jun": 1.54,
+    "conv_nov": 1.56
+  },
+  "line3": {
+    "breakdowns_h1": 127,
+    "breakdowns_h2": 204,
+    "minutes_h1": 4742.0,
+    "minutes_h2": 6931.0,
+    "excess_minutes_h2": 2189.0,
+    "excess_cases_per_week": 9956.506713954497,
+    "pct_of_weekly_output": 0.6425149599533644
+  },
+  "service": {
+    "network_fill_rate_pct": 99.66637739777492,
+    "short_sku_weeks": 6,
+    "total_good_cases": 40289984.0
+  },
+  "tables": {
+    "q01": [
+      {
+        "line_id": "L1",
+        "plant": "Plant A",
+        "bottleneck_stage": "Packing",
+        "bottleneck_rate": 70,
+        "next_slowest_stage": "Filling",
+        "next_slowest_rate": 78,
+        "max_gain_if_bottleneck_fixed_pct": 11.4,
+        "balance_pct_of_average_stage": 74.0
+      },
+      {
+        "line_id": "L2",
+        "plant": "Plant A",
+        "bottleneck_stage": "Filling",
+        "bottleneck_rate": 72,
+        "next_slowest_stage": "Packing",
+        "next_slowest_rate": 85,
+        "max_gain_if_bottleneck_fixed_pct": 18.1,
+        "balance_pct_of_average_stage": 75.5
+      },
+      {
+        "line_id": "L3",
+        "plant": "Plant A",
+        "bottleneck_stage": "Filling",
+        "bottleneck_rate": 68,
+        "next_slowest_stage": "Packing",
+        "next_slowest_rate": 88,
+        "max_gain_if_bottleneck_fixed_pct": 29.4,
+        "balance_pct_of_average_stage": 70.5
+      },
+      {
+        "line_id": "L4",
+        "plant": "Plant B",
+        "bottleneck_stage": "Packing",
+        "bottleneck_rate": 76,
+        "next_slowest_stage": "Filling",
+        "next_slowest_rate": 82,
+        "max_gain_if_bottleneck_fixed_pct": 7.9,
+        "balance_pct_of_average_stage": 82.6
+      },
+      {
+        "line_id": "L5",
+        "plant": "Plant B",
+        "bottleneck_stage": "Filling",
+        "bottleneck_rate": 70,
+        "next_slowest_stage": "Packing",
+        "next_slowest_rate": 79,
+        "max_gain_if_bottleneck_fixed_pct": 12.9,
+        "balance_pct_of_average_stage": 78.7
+      }
+    ],
+    "q02": [
+      {
+        "line_id": "L1",
+        "scheduled_min": 187200,
+        "planned_stops_min": 20880,
+        "changeover_min": 8485,
+        "unplanned_min": 21477,
+        "run_min": 136358,
+        "planned_stops_pct": 11.2,
+        "changeover_pct": 4.5,
+        "unplanned_pct": 11.5,
+        "run_pct": 72.8
+      },
+      {
+        "line_id": "L2",
+        "scheduled_min": 187200,
+        "planned_stops_min": 21660,
+        "changeover_min": 17260,
+        "unplanned_min": 22098,
+        "run_min": 126182,
+        "planned_stops_pct": 11.6,
+        "changeover_pct": 9.2,
+        "unplanned_pct": 11.8,
+        "run_pct": 67.4
+      },
+      {
+        "line_id": "L3",
+        "scheduled_min": 187200,
+        "planned_stops_min": 21180,
+        "changeover_min": 6160,
+        "unplanned_min": 24562,
+        "run_min": 135298,
+        "planned_stops_pct": 11.3,
+        "changeover_pct": 3.3,
+        "unplanned_pct": 13.1,
+        "run_pct": 72.3
+      },
+      {
+        "line_id": "L4",
+        "scheduled_min": 187200,
+        "planned_stops_min": 21360,
+        "changeover_min": 8980,
+        "unplanned_min": 25190,
+        "run_min": 131670,
+        "planned_stops_pct": 11.4,
+        "changeover_pct": 4.8,
+        "unplanned_pct": 13.5,
+        "run_pct": 70.3
+      },
+      {
+        "line_id": "L5",
+        "scheduled_min": 187200,
+        "planned_stops_min": 21900,
+        "changeover_min": 16295,
+        "unplanned_min": 24985,
+        "run_min": 124020,
+        "planned_stops_pct": 11.7,
+        "changeover_pct": 8.7,
+        "unplanned_pct": 13.3,
+        "run_pct": 66.3
+      },
+      {
+        "line_id": "Network",
+        "scheduled_min": 936000,
+        "planned_stops_min": 106980,
+        "changeover_min": 57180,
+        "unplanned_min": 118312,
+        "run_min": 653528,
+        "planned_stops_pct": 11.4,
+        "changeover_pct": 6.1,
+        "unplanned_pct": 12.6,
+        "run_pct": 69.8
+      }
+    ],
+    "q03a": [
+      {
+        "reason": "Mechanical breakdown",
+        "minutes": 49088,
+        "events": 1314,
+        "avg_minutes_per_event": 37.4,
+        "pct_of_unplanned": 41.5,
+        "cumulative_pct": 41.5
+      },
+      {
+        "reason": "Product jam or blockage",
+        "minutes": 21623,
+        "events": 1974,
+        "avg_minutes_per_event": 11.0,
+        "pct_of_unplanned": 18.3,
+        "cumulative_pct": 59.8
+      },
+      {
+        "reason": "Packaging material shortage",
+        "minutes": 18730,
+        "events": 744,
+        "avg_minutes_per_event": 25.2,
+        "pct_of_unplanned": 15.8,
+        "cumulative_pct": 75.6
+      },
+      {
+        "reason": "Quality hold",
+        "minutes": 15652,
+        "events": 520,
+        "avg_minutes_per_event": 30.1,
+        "pct_of_unplanned": 13.2,
+        "cumulative_pct": 88.8
+      },
+      {
+        "reason": "Staffing shortage",
+        "minutes": 9941,
+        "events": 534,
+        "avg_minutes_per_event": 18.6,
+        "pct_of_unplanned": 8.4,
+        "cumulative_pct": 97.2
+      },
+      {
+        "reason": "Utilities or power",
+        "minutes": 3278,
+        "events": 193,
+        "avg_minutes_per_event": 17.0,
+        "pct_of_unplanned": 2.8,
+        "cumulative_pct": 100.0
+      }
+    ],
+    "q03b": [
+      {
+        "line_id": "L1",
+        "unplanned_pct_weeks_1_13": 11.2,
+        "unplanned_pct_weeks_14_26": 11.7
+      },
+      {
+        "line_id": "L2",
+        "unplanned_pct_weeks_1_13": 12.9,
+        "unplanned_pct_weeks_14_26": 10.7
+      },
+      {
+        "line_id": "L3",
+        "unplanned_pct_weeks_1_13": 12.0,
+        "unplanned_pct_weeks_14_26": 14.2
+      },
+      {
+        "line_id": "L4",
+        "unplanned_pct_weeks_1_13": 14.3,
+        "unplanned_pct_weeks_14_26": 12.6
+      },
+      {
+        "line_id": "L5",
+        "unplanned_pct_weeks_1_13": 13.4,
+        "unplanned_pct_weeks_14_26": 13.3
+      }
+    ],
+    "q03c": [
+      {
+        "line_id": "L1",
+        "period": "weeks 1-13",
+        "breakdowns": 116,
+        "minutes": 3910
+      },
+      {
+        "line_id": "L1",
+        "period": "weeks 14-26",
+        "breakdowns": 116,
+        "minutes": 4195
+      },
+      {
+        "line_id": "L2",
+        "period": "weeks 1-13",
+        "breakdowns": 146,
+        "minutes": 5976
+      },
+      {
+        "line_id": "L2",
+        "period": "weeks 14-26",
+        "breakdowns": 126,
+        "minutes": 4183
+      },
+      {
+        "line_id": "L3",
+        "period": "weeks 1-13",
+        "breakdowns": 127,
+        "minutes": 4742
+      },
+      {
+        "line_id": "L3",
+        "period": "weeks 14-26",
+        "breakdowns": 204,
+        "minutes": 6931
+      },
+      {
+        "line_id": "L4",
+        "period": "weeks 1-13",
+        "breakdowns": 120,
+        "minutes": 5184
+      },
+      {
+        "line_id": "L4",
+        "period": "weeks 14-26",
+        "breakdowns": 114,
+        "minutes": 4118
+      },
+      {
+        "line_id": "L5",
+        "period": "weeks 1-13",
+        "breakdowns": 117,
+        "minutes": 4865
+      },
+      {
+        "line_id": "L5",
+        "period": "weeks 14-26",
+        "breakdowns": 128,
+        "minutes": 4984
+      }
+    ],
+    "q04": [
+      {
+        "line_id": "L1",
+        "availability_pct": 82.0,
+        "performance_pct": 90.3,
+        "quality_pct": 98.0,
+        "oee_pct": 72.5
+      },
+      {
+        "line_id": "L2",
+        "availability_pct": 76.2,
+        "performance_pct": 90.6,
+        "quality_pct": 97.8,
+        "oee_pct": 67.5
+      },
+      {
+        "line_id": "L3",
+        "availability_pct": 81.5,
+        "performance_pct": 89.4,
+        "quality_pct": 98.1,
+        "oee_pct": 71.5
+      },
+      {
+        "line_id": "L4",
+        "availability_pct": 79.4,
+        "performance_pct": 90.4,
+        "quality_pct": 98.0,
+        "oee_pct": 70.4
+      },
+      {
+        "line_id": "L5",
+        "availability_pct": 75.0,
+        "performance_pct": 90.4,
+        "quality_pct": 97.8,
+        "oee_pct": 66.3
+      }
+    ],
+    "q05": [
+      {
+        "line_id": "L1",
+        "nameplate_cases_per_hr": 4200.0,
+        "long_term_cases_per_hr": 2684.0,
+        "short_term_cases_per_hr": 2592.0,
+        "long_term_pct_of_nameplate": 63.9,
+        "short_vs_long_pct": -3.4,
+        "weekly_capacity_long_term": 322031.0,
+        "weekly_capacity_short_term": 311031.0
+      },
+      {
+        "line_id": "L2",
+        "nameplate_cases_per_hr": 4320.0,
+        "long_term_cases_per_hr": 2465.0,
+        "short_term_cases_per_hr": 2511.0,
+        "long_term_pct_of_nameplate": 57.1,
+        "short_vs_long_pct": 1.9,
+        "weekly_capacity_long_term": 295817.0,
+        "weekly_capacity_short_term": 301326.0
+      },
+      {
+        "line_id": "L3",
+        "nameplate_cases_per_hr": 4080.0,
+        "long_term_cases_per_hr": 2564.0,
+        "short_term_cases_per_hr": 2520.0,
+        "long_term_pct_of_nameplate": 62.8,
+        "short_vs_long_pct": -1.7,
+        "weekly_capacity_long_term": 307697.0,
+        "weekly_capacity_short_term": 302414.0
+      },
+      {
+        "line_id": "L4",
+        "nameplate_cases_per_hr": 4560.0,
+        "long_term_cases_per_hr": 2827.0,
+        "short_term_cases_per_hr": 2781.0,
+        "long_term_pct_of_nameplate": 62.0,
+        "short_vs_long_pct": -1.7,
+        "weekly_capacity_long_term": 339276.0,
+        "weekly_capacity_short_term": 333678.0
+      },
+      {
+        "line_id": "L5",
+        "nameplate_cases_per_hr": 4200.0,
+        "long_term_cases_per_hr": 2373.0,
+        "short_term_cases_per_hr": 2385.0,
+        "long_term_pct_of_nameplate": 56.5,
+        "short_vs_long_pct": 0.5,
+        "weekly_capacity_long_term": 284795.0,
+        "weekly_capacity_short_term": 286151.0
+      }
+    ],
+    "q06": [
+      {
+        "shift": "Day",
+        "unplanned_pct": 11.4,
+        "availability_pct": 79.7,
+        "performance_pct": 93.0,
+        "quality_pct": 98.0,
+        "oee_pct": 72.7,
+        "good_cases_per_scheduled_hr": 2696.0
+      },
+      {
+        "shift": "Evening",
+        "unplanned_pct": 11.2,
+        "availability_pct": 80.9,
+        "performance_pct": 90.7,
+        "quality_pct": 98.1,
+        "oee_pct": 72.1,
+        "good_cases_per_scheduled_hr": 2667.0
+      },
+      {
+        "shift": "Night",
+        "unplanned_pct": 15.4,
+        "availability_pct": 75.8,
+        "performance_pct": 86.8,
+        "quality_pct": 97.8,
+        "oee_pct": 64.4,
+        "good_cases_per_scheduled_hr": 2385.0
+      }
+    ],
+    "q06b": [
+      {
+        "reason": "Mechanical breakdown",
+        "min_per_night_shift": 29.47,
+        "min_per_day_shift": 22.6
+      },
+      {
+        "reason": "Staffing shortage",
+        "min_per_night_shift": 7.85,
+        "min_per_day_shift": 3.38
+      },
+      {
+        "reason": "Quality hold",
+        "min_per_night_shift": 10.37,
+        "min_per_day_shift": 7.2
+      },
+      {
+        "reason": "Product jam or blockage",
+        "min_per_night_shift": 13.11,
+        "min_per_day_shift": 10.55
+      },
+      {
+        "reason": "Packaging material shortage",
+        "min_per_night_shift": 10.86,
+        "min_per_day_shift": 9.08
+      },
+      {
+        "reason": "Utilities or power",
+        "min_per_night_shift": 2.19,
+        "min_per_day_shift": 1.68
+      }
+    ],
+    "q07": [
+      {
+        "changeover_type": "Allergen changeover",
+        "changeovers": 228,
+        "total_minutes": 25080,
+        "avg_minutes": 110.0,
+        "pct_of_scheduled_time": 2.68
+      },
+      {
+        "changeover_type": "Cross-family changeover",
+        "changeovers": 450,
+        "total_minutes": 24750,
+        "avg_minutes": 55.0,
+        "pct_of_scheduled_time": 2.64
+      },
+      {
+        "changeover_type": "Same-family changeover",
+        "changeovers": 294,
+        "total_minutes": 7350,
+        "avg_minutes": 25.0,
+        "pct_of_scheduled_time": 0.79
+      }
+    ],
+    "q08a": [
+      {
+        "plant": "Plant A",
+        "good_cases": 24064156.0,
+        "materials_per_case": 14.71,
+        "conversion_per_case": 1.63,
+        "cogs_per_case": 16.35
+      },
+      {
+        "plant": "Plant B",
+        "good_cases": 16225828.0,
+        "materials_per_case": 14.5,
+        "conversion_per_case": 1.42,
+        "cogs_per_case": 15.93
+      }
+    ],
+    "q08b": [
+      {
+        "month": "2026-06",
+        "materials_per_case": 13.86,
+        "conversion_per_case": 1.54,
+        "cogs_per_case": 15.39
+      },
+      {
+        "month": "2026-07",
+        "materials_per_case": 14.22,
+        "conversion_per_case": 1.57,
+        "cogs_per_case": 15.79
+      },
+      {
+        "month": "2026-08",
+        "materials_per_case": 14.36,
+        "conversion_per_case": 1.53,
+        "cogs_per_case": 15.89
+      },
+      {
+        "month": "2026-09",
+        "materials_per_case": 14.83,
+        "conversion_per_case": 1.54,
+        "cogs_per_case": 16.37
+      },
+      {
+        "month": "2026-10",
+        "materials_per_case": 14.94,
+        "conversion_per_case": 1.54,
+        "cogs_per_case": 16.48
+      },
+      {
+        "month": "2026-11",
+        "materials_per_case": 15.69,
+        "conversion_per_case": 1.56,
+        "cogs_per_case": 17.25
+      }
+    ],
+    "q08c": [
+      {
+        "sku_id": "S02",
+        "sku_name": "Cinnamon Crunch",
+        "price_per_case": 26.0,
+        "cogs_per_case": 16.0,
+        "margin_per_case": 10.0,
+        "margin_pct": 38.5
+      },
+      {
+        "sku_id": "S01",
+        "sku_name": "Honey Oats",
+        "price_per_case": 27.0,
+        "cogs_per_case": 16.63,
+        "margin_per_case": 10.37,
+        "margin_pct": 38.4
+      },
+      {
+        "sku_id": "S06",
+        "sku_name": "Multigrain Clusters",
+        "price_per_case": 29.0,
+        "cogs_per_case": 18.12,
+        "margin_per_case": 10.88,
+        "margin_pct": 37.5
+      },
+      {
+        "sku_id": "S08",
+        "sku_name": "Berry Granola",
+        "price_per_case": 34.0,
+        "cogs_per_case": 21.5,
+        "margin_per_case": 12.5,
+        "margin_pct": 36.8
+      },
+      {
+        "sku_id": "S09",
+        "sku_name": "Oat Bran Flakes",
+        "price_per_case": 24.0,
+        "cogs_per_case": 15.19,
+        "margin_per_case": 8.81,
+        "margin_pct": 36.7
+      },
+      {
+        "sku_id": "S04",
+        "sku_name": "Plain Corn Flakes",
+        "price_per_case": 21.0,
+        "cogs_per_case": 13.31,
+        "margin_per_case": 7.69,
+        "margin_pct": 36.6
+      },
+      {
+        "sku_id": "S03",
+        "sku_name": "Choco Puffs",
+        "price_per_case": 28.0,
+        "cogs_per_case": 17.75,
+        "margin_per_case": 10.25,
+        "margin_pct": 36.6
+      },
+      {
+        "sku_id": "S05",
+        "sku_name": "Rice Crisps",
+        "price_per_case": 22.0,
+        "cogs_per_case": 14.01,
+        "margin_per_case": 7.99,
+        "margin_pct": 36.3
+      },
+      {
+        "sku_id": "S07",
+        "sku_name": "Almond Granola",
+        "price_per_case": 36.0,
+        "cogs_per_case": 23.06,
+        "margin_per_case": 12.94,
+        "margin_pct": 35.9
+      },
+      {
+        "sku_id": "S10",
+        "sku_name": "Honey Rice Pops",
+        "price_per_case": 23.0,
+        "cogs_per_case": 14.88,
+        "margin_per_case": 8.12,
+        "margin_pct": 35.3
+      }
+    ],
+    "q09": [
+      {
+        "sku_id": "S08",
+        "sku_name": "Berry Granola",
+        "avg_inventory_cases": 70510.0,
+        "avg_days_of_supply": 7.2,
+        "min_days_of_supply": 0.0,
+        "annual_turns": 50.5,
+        "short_weeks": 2,
+        "fill_rate_pct": 96.8
+      },
+      {
+        "sku_id": "S04",
+        "sku_name": "Plain Corn Flakes",
+        "avg_inventory_cases": 305758.0,
+        "avg_days_of_supply": 7.5,
+        "min_days_of_supply": 3.0,
+        "annual_turns": 48.9,
+        "short_weeks": 0,
+        "fill_rate_pct": 100.0
+      },
+      {
+        "sku_id": "S09",
+        "sku_name": "Oat Bran Flakes",
+        "avg_inventory_cases": 191240.0,
+        "avg_days_of_supply": 9.7,
+        "min_days_of_supply": 0.0,
+        "annual_turns": 37.4,
+        "short_weeks": 2,
+        "fill_rate_pct": 99.0
+      },
+      {
+        "sku_id": "S06",
+        "sku_name": "Multigrain Clusters",
+        "avg_inventory_cases": 193988.0,
+        "avg_days_of_supply": 12.0,
+        "min_days_of_supply": 3.9,
+        "annual_turns": 30.4,
+        "short_weeks": 0,
+        "fill_rate_pct": 100.0
+      },
+      {
+        "sku_id": "S05",
+        "sku_name": "Rice Crisps",
+        "avg_inventory_cases": 213112.0,
+        "avg_days_of_supply": 12.1,
+        "min_days_of_supply": 3.8,
+        "annual_turns": 30.0,
+        "short_weeks": 0,
+        "fill_rate_pct": 100.0
+      },
+      {
+        "sku_id": "S02",
+        "sku_name": "Cinnamon Crunch",
+        "avg_inventory_cases": 471062.0,
+        "avg_days_of_supply": 15.0,
+        "min_days_of_supply": 6.3,
+        "annual_turns": 24.3,
+        "short_weeks": 0,
+        "fill_rate_pct": 100.0
+      },
+      {
+        "sku_id": "S03",
+        "sku_name": "Choco Puffs",
+        "avg_inventory_cases": 355631.0,
+        "avg_days_of_supply": 15.0,
+        "min_days_of_supply": 6.9,
+        "annual_turns": 24.3,
+        "short_weeks": 0,
+        "fill_rate_pct": 100.0
+      },
+      {
+        "sku_id": "S01",
+        "sku_name": "Honey Oats",
+        "avg_inventory_cases": 487821.0,
+        "avg_days_of_supply": 15.1,
+        "min_days_of_supply": 10.1,
+        "annual_turns": 24.1,
+        "short_weeks": 0,
+        "fill_rate_pct": 100.0
+      },
+      {
+        "sku_id": "S07",
+        "sku_name": "Almond Granola",
+        "avg_inventory_cases": 142854.0,
+        "avg_days_of_supply": 15.6,
+        "min_days_of_supply": 0.0,
+        "annual_turns": 23.4,
+        "short_weeks": 2,
+        "fill_rate_pct": 97.8
+      },
+      {
+        "sku_id": "S10",
+        "sku_name": "Honey Rice Pops",
+        "avg_inventory_cases": 265615.0,
+        "avg_days_of_supply": 19.2,
+        "min_days_of_supply": 12.8,
+        "annual_turns": 19.0,
+        "short_weeks": 0,
+        "fill_rate_pct": 100.0
+      }
+    ],
+    "q10": [
+      {
+        "week_type": "Normal weeks",
+        "sku_weeks": 240,
+        "wmape_pct": 5.9,
+        "bias_pct": -0.0
+      },
+      {
+        "week_type": "Promotion weeks",
+        "sku_weeks": 20,
+        "wmape_pct": 13.4,
+        "bias_pct": 13.4
+      }
+    ]
+  }
+}

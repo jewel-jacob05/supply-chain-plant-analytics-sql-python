@@ -1,0 +1,4 @@
+shift,unplanned_pct,availability_pct,performance_pct,quality_pct,oee_pct,good_cases_per_scheduled_hr
+Day,11.4,79.7,93.0,98.0,72.7,2696.0
+Evening,11.2,80.9,90.7,98.1,72.1,2667.0
+Night,15.4,75.8,86.8,97.8,64.4,2385.0
