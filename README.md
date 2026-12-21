@@ -1,5 +1,7 @@
 <h1 align="center">Cereal Plant Operations SQL and Python Analysis</h1>
 
+<p align="center"><img width="509" height="337" alt="supply chain " src="https://github.com/user-attachments/assets/8075b908-18f4-442f-afe9-46f8691bca1e" />
+
 **Tools used:** SQL (SQLite), Python (pandas, matplotlib), Jupyter Notebook
 
 **Business problem:** Where does a two-plant cereal network lose output and money, and what should operations fix first?
